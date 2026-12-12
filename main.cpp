@@ -1,4 +1,5 @@
 #include <SFML/Graphics.hpp>
+#include <SFML/Audio.hpp>
 #include <iostream>
 #include <cmath>
 #include <string>
@@ -12,33 +13,40 @@ const float PI = 3.14159265f;
 const sf::Color GOLD(218, 197, 132);
 const sf::Color BG(0, 43, 25);
 const sf::Color GREEN(0, 101, 52);
+
 const float BALL_RADIUS = 20.f;
 const float LEFT_BOUND = 334.f;
 const float RIGHT_BOUND = 1204.f;
 const float TOP_BOUND = 282.f;
 const float BOTTOM_BOUND = 676.f;
+
 const float MAX_POWER = 1450.f;
 const float BASE_POWER = 350.f;
 const float CHARGE_RATE = 950.f;
 
-// Fungsi dasar vektor (kompatibel C++98 / C++11 / Dev-C++)
+// Fungsi dasar vektor (kompatibel C++98/C++11/Dev-C++)
 float clampFloat(float v, float lo, float hi) {
     return std::max(lo, std::min(v, hi));
 }
+
 float length(sf::Vector2f v) {
     return std::sqrt(v.x * v.x + v.y * v.y);
 }
+
 sf::Vector2f normalize(sf::Vector2f v) {
     float l = length(v);
     if (l == 0.f) return sf::Vector2f(0.f, 0.f);
     return sf::Vector2f(v.x / l, v.y / l);
 }
+
 float dot(sf::Vector2f a, sf::Vector2f b) {
     return a.x * b.x + a.y * b.y;
 }
+
 bool pointInRect(sf::Vector2f p, float x, float y, float w, float h) {
     return (p.x >= x && p.x <= x + w && p.y >= y && p.y <= y + h);
 }
+
 std::string intToString(int value) {
     if (value == 0) return "0";
     bool neg = value < 0;
@@ -52,6 +60,7 @@ std::string intToString(int value) {
     std::reverse(res.begin(), res.end());
     return res;
 }
+
 void drawLine(
     sf::RenderTarget& w,
     sf::Vector2f a,
@@ -69,6 +78,7 @@ void drawLine(
     line.setFillColor(color);
     w.draw(line);
 }
+
 void roundedRect(
     sf::RenderTarget& target,
     float x, float y, float w, float h,
@@ -97,6 +107,7 @@ void roundedRect(
     shape.setOutlineThickness(thickness);
     target.draw(shape);
 }
+
 void drawDottedLine(
     sf::RenderTarget& w,
     sf::Vector2f start,
@@ -120,6 +131,7 @@ void drawDottedLine(
         w.draw(dotShape);
     }
 }
+
 void drawCenteredText(
     sf::RenderTarget& target,
     const std::string& textStr,
@@ -140,7 +152,8 @@ void drawCenteredText(
     t.setPosition(cx, cy);
     target.draw(t);
 }
-// Gambar bola biliard bernomor (solid & strip)
+
+// Gambar bola biliard bernomor (solid & stripe)
 void drawPoolBall(
     sf::RenderTarget& target,
     sf::Vector2f center,
@@ -157,6 +170,7 @@ void drawPoolBall(
     ball.setOutlineThickness(1.2f);
     ball.setOutlineColor(sf::Color(35, 35, 35, 180));
     target.draw(ball);
+
     if (number >= 9 && number <= 15) {
         sf::CircleShape whiteBand(radius * 0.92f);
         whiteBand.setOrigin(radius * 0.92f, radius * 0.92f);
@@ -164,6 +178,7 @@ void drawPoolBall(
         whiteBand.setScale(1.f, 0.43f);
         whiteBand.setFillColor(sf::Color(248, 246, 235));
         target.draw(whiteBand);
+
         sf::CircleShape colorBand(radius * 0.92f);
         colorBand.setOrigin(radius * 0.92f, radius * 0.92f);
         colorBand.setPosition(center);
@@ -171,12 +186,14 @@ void drawPoolBall(
         colorBand.setFillColor(color);
         target.draw(colorBand);
     }
+
     float numberRadius = radius * 0.39f;
     sf::CircleShape numberPatch(numberRadius);
     numberPatch.setOrigin(numberRadius, numberRadius);
     numberPatch.setPosition(center);
     numberPatch.setFillColor(sf::Color(250, 249, 241));
     target.draw(numberPatch);
+
     if (fontLoaded) {
         sf::Text label(
             intToString(number),
@@ -191,6 +208,7 @@ void drawPoolBall(
         target.draw(label);
     }
 }
+
 bool loadSpriteFit(
     sf::Texture& tex,
     sf::Sprite& sprite,
@@ -212,6 +230,7 @@ bool loadSpriteFit(
     sprite.setPosition(x, y);
     return true;
 }
+
 bool loadFullScreenAsset(
     sf::Texture& tex,
     sf::Sprite& sprite,
@@ -222,6 +241,7 @@ bool loadFullScreenAsset(
     }
     return loadSpriteFit(tex, sprite, "assets/" + fileName, 0.f, 0.f, 1536.f, 864.f);
 }
+
 bool loadIconAsset(sf::Texture& tex, const std::string& fileName) {
     if (tex.loadFromFile(fileName)) {
         tex.setSmooth(true);
@@ -233,6 +253,7 @@ bool loadIconAsset(sf::Texture& tex, const std::string& fileName) {
     }
     return false;
 }
+
 void drawCenteredIcon(
     sf::RenderTarget& target,
     const sf::Texture& tex,
@@ -273,15 +294,19 @@ public:
     sf::Color color;
     bool active;
     int number;
+
     Ball(sf::Vector2f p, float r, sf::Color c, int n = 0)
         : pos(p), velocity(0.f, 0.f), radius(r), color(c), active(true), number(n) {}
+
     void draw(sf::RenderWindow& w, const sf::Font& font, bool fontLoaded) const {
         if (!active) return;
+
         sf::CircleShape shadow(radius);
         shadow.setOrigin(radius, radius);
         shadow.setPosition(pos.x + 6.f, pos.y + 8.f);
         shadow.setFillColor(sf::Color(0, 0, 0, 65));
         w.draw(shadow);
+
         if (number <= 0) {
             sf::CircleShape plainBall(radius);
             plainBall.setOrigin(radius, radius);
@@ -293,12 +318,14 @@ public:
         } else {
             drawPoolBall(w, pos, radius, color, number, font, fontLoaded);
         }
+
         sf::CircleShape shine(radius * 0.22f);
         shine.setOrigin(radius * 0.22f, radius * 0.22f);
         shine.setPosition(pos.x - radius * 0.34f, pos.y - radius * 0.38f);
         shine.setFillColor(sf::Color(255, 255, 255, 65));
         w.draw(shine);
     }
+
     void update(float dt) {
         if (!active) return;
         float speed = length(velocity);
@@ -311,12 +338,15 @@ public:
             velocity = sf::Vector2f(0.f, 0.f);
         }
     }
+
     bool isMoving() const {
         return active && length(velocity) > 0.5f;
     }
+
     void stop() {
         velocity = sf::Vector2f(0.f, 0.f);
     }
+
     void shoot(sf::Vector2f direction, float power) {
         velocity = normalize(direction) * power;
     }
@@ -332,10 +362,12 @@ public:
         rail.setOutlineThickness(4.f);
         rail.setOutlineColor(sf::Color(83, 43, 24));
         w.draw(rail);
+
         sf::RectangleShape cloth(sf::Vector2f(918.f, 438.f));
         cloth.setPosition(310.f, 260.f);
         cloth.setFillColor(GREEN);
         w.draw(cloth);
+
         sf::ConvexShape top;
         top.setPointCount(4);
         top.setPoint(0, sf::Vector2f(310.f, 260.f));
@@ -344,6 +376,7 @@ public:
         top.setPoint(3, sf::Vector2f(333.f, 282.f));
         top.setFillColor(sf::Color(0, 76, 39));
         w.draw(top);
+
         sf::ConvexShape bottom;
         bottom.setPointCount(4);
         bottom.setPoint(0, sf::Vector2f(333.f, 676.f));
@@ -352,6 +385,7 @@ public:
         bottom.setPoint(3, sf::Vector2f(310.f, 698.f));
         bottom.setFillColor(sf::Color(0, 76, 39));
         w.draw(bottom);
+
         sf::ConvexShape left;
         left.setPointCount(4);
         left.setPoint(0, sf::Vector2f(310.f, 260.f));
@@ -360,6 +394,7 @@ public:
         left.setPoint(3, sf::Vector2f(310.f, 698.f));
         left.setFillColor(sf::Color(0, 78, 41));
         w.draw(left);
+
         sf::ConvexShape right;
         right.setPointCount(4);
         right.setPoint(0, sf::Vector2f(1228.f, 260.f));
@@ -368,8 +403,10 @@ public:
         right.setPoint(3, sf::Vector2f(1228.f, 698.f));
         right.setFillColor(sf::Color(0, 78, 41));
         w.draw(right);
+
         drawLine(w, sf::Vector2f(334.f, 282.f), sf::Vector2f(1204.f, 282.f), 2.f, sf::Color(0, 62, 31));
         drawLine(w, sf::Vector2f(334.f, 676.f), sf::Vector2f(1204.f, 676.f), 2.f, sf::Color(0, 62, 31));
+
         float tx[6] = {398.f, 540.f, 682.f, 858.f, 1000.f, 1142.f};
         float bx[6] = {392.f, 534.f, 676.f, 864.f, 1006.f, 1148.f};
         for (int i = 0; i < 6; i++) {
@@ -381,6 +418,7 @@ public:
             w.draw(a);
             w.draw(b);
         }
+
         float sy[3] = {336.f, 479.f, 621.f};
         for (int i = 0; i < 3; i++) {
             sf::CircleShape a(5.f), b(5.f);
@@ -391,14 +429,17 @@ public:
             w.draw(a);
             w.draw(b);
         }
+
         sf::RectangleShape insertTop(sf::Vector2f(78.f, 48.f));
         insertTop.setPosition(731.f, 212.f);
         insertTop.setFillColor(sf::Color(145, 145, 140));
         w.draw(insertTop);
+
         sf::RectangleShape insertBottom(sf::Vector2f(78.f, 48.f));
         insertBottom.setPosition(731.f, 698.f);
         insertBottom.setFillColor(sf::Color(145, 145, 140));
         w.draw(insertBottom);
+
         sf::Vector2f holes[6] = {
             sf::Vector2f(299.f, 255.f), sf::Vector2f(769.f, 260.f), sf::Vector2f(1246.f, 255.f),
             sf::Vector2f(299.f, 704.f), sf::Vector2f(769.f, 698.f), sf::Vector2f(1246.f, 704.f)
@@ -410,6 +451,7 @@ public:
             w.draw(pocket);
         }
     }
+
     bool checkPocket(sf::Vector2f pos) const {
         sf::Vector2f holes[6] = {
             sf::Vector2f(299.f, 255.f), sf::Vector2f(769.f, 260.f), sf::Vector2f(1246.f, 255.f),
@@ -430,6 +472,7 @@ private:
     Player p1, p2;
     std::vector<std::pair<sf::Color, int> > capturedP1;
     std::vector<std::pair<sf::Color, int> > capturedP2;
+
     void drawPlayer(
         sf::RenderWindow& w,
         const sf::Font& font,
@@ -441,12 +484,58 @@ private:
         bool avatarLoaded
     ) const {
         sf::Color pc = left ? sf::Color(0, 113, 62) : sf::Color(145, 20, 28);
+        sf::Color bgPanel(0, 39, 24);
+
+        const float panelY = 59.f;
+        const float panelW = 646.f;
+        const float panelH = 86.f;
+        const float panelR = 43.f;
+        const float outlineThick = isTurn ? 6.f : 2.f;
+
         roundedRect(
-            w, x, 59.f, 646.f, 86.f, 43.f,
-            sf::Color(0, 39, 24),
+            w, x, panelY, panelW, panelH, panelR,
+            bgPanel,
             isTurn ? sf::Color(255, 220, 90) : GOLD,
-            isTurn ? 6.f : 2.f
+            outlineThick
         );
+
+        sf::ConvexShape nameBg;
+        const int N = 12;
+        nameBg.setPointCount(N * 2 + 2);
+
+        float leftBoxW = 242.f;
+        float innerR = panelR - 2.f;
+        float innerX = x + 2.f;
+        float innerY = panelY + 2.f;
+        float innerH = panelH - 4.f;
+
+        for (int i = 0; i < N; i++) {
+            float angle = (-180.f + i * 90.f / (N - 1)) * PI / 180.f;
+            nameBg.setPoint(i, sf::Vector2f(
+                innerX + innerR + innerR * std::cos(angle),
+                innerY + innerR + innerR * std::sin(angle)
+            ));
+        }
+        nameBg.setPoint(N, sf::Vector2f(innerX + leftBoxW, innerY));
+        nameBg.setPoint(N + 1, sf::Vector2f(innerX + leftBoxW, innerY + innerH));
+        for (int i = 0; i < N; i++) {
+            float angle = (90.f + i * 90.f / (N - 1)) * PI / 180.f;
+            nameBg.setPoint(N + 2 + i, sf::Vector2f(
+                innerX + innerR + innerR * std::cos(angle),
+                innerY + innerH - innerR + innerR * std::sin(angle)
+            ));
+        }
+        nameBg.setFillColor(pc);
+        w.draw(nameBg);
+
+        drawLine(
+            w,
+            sf::Vector2f(innerX + leftBoxW, innerY),
+            sf::Vector2f(innerX + leftBoxW, innerY + innerH),
+            2.f,
+            GOLD
+        );
+
         if (isTurn && font.getInfo().family != "") {
             roundedRect(
                 w, x + 93.f, 31.f, 126.f, 25.f, 10.f,
@@ -464,14 +553,7 @@ private:
             turnLabel.setPosition(x + 156.f, 43.f);
             w.draw(turnLabel);
         }
-        roundedRect(w, x + 3.f, 62.f, 242.f, 80.f, 38.f, pc);
-        sf::RectangleShape cover(sf::Vector2f(38.f, 76.f));
-        cover.setPosition(x + 207.f, 64.f);
-        cover.setFillColor(pc);
-        w.draw(cover);
-        drawLine(w, sf::Vector2f(x + 245.f, 67.f), sf::Vector2f(x + 245.f, 138.f), 2.f, GOLD);
 
-        // Ikon profil pemain (P1: single_player.png, Computer: pc.png, P2: multi/single_player.png)
         float avatarCx = x + 52.f;
         float avatarCy = 102.f;
         float avatarBox = (!left && player.name == "Computer") ? 78.f : 46.f;
@@ -483,6 +565,7 @@ private:
             head.setPosition(avatarCx, avatarCy - 12.f);
             head.setFillColor(sf::Color::White);
             w.draw(head);
+
             sf::CircleShape body(20.f, 40);
             body.setOrigin(20.f, 20.f);
             body.setScale(1.f, 0.72f);
@@ -499,11 +582,13 @@ private:
             name.setFillColor(sf::Color::White);
             name.setPosition(x + 92.f, nameY);
             w.draw(name);
+
             sf::Text scoreText("Skor: " + intToString(player.score), font, 23);
             scoreText.setFillColor(sf::Color::White);
             scoreText.setPosition(x + 92.f, 112.f);
             w.draw(scoreText);
         }
+
         const std::vector<std::pair<sf::Color, int> >& captured = left ? capturedP1 : capturedP2;
         for (int i = 0; i < 7; i++) {
             float cx = x + 270.f + i * 52.f;
@@ -512,8 +597,9 @@ private:
             slot.setPosition(cx, 102.f);
             slot.setFillColor(sf::Color(0, 0, 0));
             slot.setOutlineThickness(1.2f);
-            slot.setOutlineColor(sf::Color(90, 90, 80));
+            slot.setOutlineColor(sf::Color(90, 80, 70, 180));
             w.draw(slot);
+
             if (i < static_cast<int>(captured.size())) {
                 drawPoolBall(
                     w,
@@ -527,29 +613,36 @@ private:
             }
         }
     }
+
 public:
     Score() : p1("P1"), p2("P2") {}
+
     void setPlayerNames(const std::string& n1, const std::string& n2) {
         p1.name = n1;
         p2.name = n2;
     }
+
     int getScore(int playerIndex) const {
         return (playerIndex == 0) ? p1.score : p2.score;
     }
+
     void reset() {
         p1.score = 0;
         p2.score = 0;
         capturedP1.clear();
         capturedP2.clear();
     }
+
     void addScore(int playerIndex, int points) {
         if (playerIndex == 0) p1.score += points;
         else p2.score += points;
     }
+
     void addCapturedBall(int playerIndex, sf::Color color, int number) {
         if (playerIndex == 0) capturedP1.push_back(std::make_pair(color, number));
         else capturedP2.push_back(std::make_pair(color, number));
     }
+
     void draw(
         sf::RenderWindow& w,
         const sf::Font& font,
@@ -561,6 +654,7 @@ public:
     ) const {
         drawPlayer(w, font, 49.f, true, p1, currentPlayer == 0, p1AvatarTex, p1AvatarLoaded);
         drawPlayer(w, font, 816.f, false, p2, currentPlayer == 1, p2AvatarTex, p2AvatarLoaded);
+
         if (font.getInfo().family != "") {
             sf::Text vs("VS", font, 38);
             vs.setStyle(sf::Text::Bold);
@@ -599,6 +693,7 @@ public:
         const float cueLength = 600.f;
         sf::Vector2f end = start - direction * cueLength;
         drawLine(w, start, end, 13.f, sf::Color(222, 194, 151));
+
         sf::Vector2f gripEnd = end;
         sf::Vector2f gripStart = start - direction * 420.f;
         drawLine(w, gripStart, gripEnd, 14.f, sf::Color(15, 45, 68));
@@ -611,14 +706,15 @@ private:
     sf::Texture texBegron, texModeBg, texSinglePlayerIcon, texMultiPlayerIcon, texExitIcon;
     sf::Sprite spriteBegron, spriteModeBg;
     bool begronLoaded, modeBgLoaded, singlePlayerIconLoaded, multiPlayerIconLoaded, exitIconLoaded;
+
 public:
     Menu()
         : begronLoaded(false), modeBgLoaded(false),
           singlePlayerIconLoaded(false), multiPlayerIconLoaded(false), exitIconLoaded(false) {}
+
     void loadAssets() {
         begronLoaded = loadFullScreenAsset(texBegron, spriteBegron, "begron.png");
         modeBgLoaded = loadFullScreenAsset(texModeBg, spriteModeBg, "mode.png");
-
         singlePlayerIconLoaded = loadIconAsset(texSinglePlayerIcon, "single_player.png");
         multiPlayerIconLoaded = loadIconAsset(texMultiPlayerIcon, "multi_player.png");
         if (!multiPlayerIconLoaded) {
@@ -627,26 +723,33 @@ public:
         }
         exitIconLoaded = loadIconAsset(texExitIcon, "exit.png");
     }
+
     bool isHoverHomeMain(sf::Vector2f mouse) const {
         return pointInRect(mouse, 578.f, 491.f, 380.f, 72.f);
     }
+
     bool isHoverHomeExit(sf::Vector2f mouse) const {
         return pointInRect(mouse, 578.f, 593.f, 380.f, 72.f);
     }
+
     bool isHoverSingleMode(sf::Vector2f mouse) const {
         return pointInRect(mouse, 196.f, 305.f, 522.f, 396.f);
     }
+
     bool isHoverMultiMode(sf::Vector2f mouse) const {
         return pointInRect(mouse, 835.f, 305.f, 522.f, 396.f);
     }
+
     void renderHomeScreen(sf::RenderWindow& window, const sf::Font& font,
                           bool fontLoaded, sf::Vector2f mouse) const {
         window.clear(sf::Color(12, 46, 26));
         if (begronLoaded) window.draw(spriteBegron);
+
         bool hoverMain = isHoverHomeMain(mouse);
         roundedRect(window, 578.f, 491.f, 380.f, 72.f, 36.f,
-            hoverMain ? sf::Color(14, 78, 44) : sf::Color(6, 44, 25),
-            hoverMain ? sf::Color(255, 226, 110) : GOLD, hoverMain ? 4.f : 3.f);
+                    hoverMain ? sf::Color(14, 78, 44) : sf::Color(6, 44, 25),
+                    hoverMain ? sf::Color(255, 226, 110) : GOLD, hoverMain ? 4.f : 3.f);
+
         sf::ConvexShape playTri;
         playTri.setPointCount(3);
         playTri.setPoint(0, sf::Vector2f(668.f, 511.f));
@@ -654,12 +757,14 @@ public:
         playTri.setPoint(2, sf::Vector2f(698.f, 527.f));
         playTri.setFillColor(sf::Color::White);
         window.draw(playTri);
+
         drawCenteredText(window, "Main", font, fontLoaded, 795.f, 527.f, 36, sf::Color::White, true);
 
         bool hoverExit = isHoverHomeExit(mouse);
         roundedRect(window, 578.f, 593.f, 380.f, 72.f, 36.f,
-            hoverExit ? sf::Color(14, 78, 44) : sf::Color(6, 44, 25),
-            hoverExit ? sf::Color(255, 226, 110) : GOLD, hoverExit ? 4.f : 3.f);
+                    hoverExit ? sf::Color(14, 78, 44) : sf::Color(6, 44, 25),
+                    hoverExit ? sf::Color(255, 226, 110) : GOLD, hoverExit ? 4.f : 3.f);
+
         if (exitIconLoaded) {
             drawCenteredIcon(window, texExitIcon, true, 678.f, 629.f, 68.f);
         } else {
@@ -675,32 +780,33 @@ public:
         }
         drawCenteredText(window, "Keluar", font, fontLoaded, 795.f, 629.f, 36, sf::Color::White, true);
     }
+
     void renderModeScreen(sf::RenderWindow& window, const sf::Font& font,
                           bool fontLoaded, sf::Vector2f mouse) const {
         window.clear(sf::Color(12, 46, 26));
         if (modeBgLoaded) window.draw(spriteModeBg);
 
-        // Kartu Single Player -> single_player.png
         bool hoverSingle = isHoverSingleMode(mouse);
         roundedRect(window, 196.f, 305.f, 522.f, 396.f, 38.f,
-            hoverSingle ? sf::Color(12, 68, 38) : sf::Color(4, 34, 19),
-            hoverSingle ? sf::Color(255, 228, 115) : GOLD, hoverSingle ? 5.f : 3.f);
+                    hoverSingle ? sf::Color(12, 68, 38) : sf::Color(4, 34, 19),
+                    hoverSingle ? sf::Color(255, 228, 115) : GOLD, hoverSingle ? 5.f : 3.f);
         if (singlePlayerIconLoaded) {
             drawCenteredIcon(window, texSinglePlayerIcon, true, 457.f, 408.f, 175.f);
         }
         drawCenteredText(window, "Single Player", font, fontLoaded, 457.f, 558.f, 48, sf::Color::White, true);
-        drawCenteredText(window, "(Bermain melawan computer)", font, fontLoaded, 457.f, 622.f, 26, sf::Color(225, 232, 228), false);
+        drawCenteredText(window, "(Bermain melawan computer)", font, fontLoaded, 457.f, 622.f, 26,
+                         sf::Color(225, 232, 228), false);
 
-        // Kartu Multi Player -> multi_player.png
         bool hoverMulti = isHoverMultiMode(mouse);
         roundedRect(window, 835.f, 305.f, 522.f, 396.f, 38.f,
-            hoverMulti ? sf::Color(12, 68, 38) : sf::Color(4, 34, 19),
-            hoverMulti ? sf::Color(255, 228, 115) : GOLD, hoverMulti ? 5.f : 3.f);
+                    hoverMulti ? sf::Color(12, 68, 38) : sf::Color(4, 34, 19),
+                    hoverMulti ? sf::Color(255, 228, 115) : GOLD, hoverMulti ? 5.f : 3.f);
         if (multiPlayerIconLoaded) {
             drawCenteredIcon(window, texMultiPlayerIcon, true, 1096.f, 412.f, 225.f);
         }
         drawCenteredText(window, "Multi Player", font, fontLoaded, 1096.f, 558.f, 48, sf::Color::White, true);
-        drawCenteredText(window, "(Bermain dengan teman)", font, fontLoaded, 1096.f, 622.f, 26, sf::Color(225, 232, 228), false);
+        drawCenteredText(window, "(Bermain dengan teman)", font, fontLoaded, 1096.f, 622.f, 26,
+                         sf::Color(225, 232, 228), false);
     }
 };
 
@@ -714,6 +820,7 @@ private:
         SCREEN_SETTINGS = 3,
         SCREEN_RESULT = 4
     };
+
     enum GameMode {
         MODE_SINGLE = 0,
         MODE_MULTI = 1
@@ -725,11 +832,42 @@ private:
     bool fontLoaded;
     bool titleFontLoaded;
 
+    // ==================== AUDIO: BACKSOUND & EFEK SUARA ====================
+    sf::Music bgmMusic;
+    bool bgmLoaded;
+    bool waitingForBgmLoop;
+    sf::Clock bgmLoopClock;
+
+    // sf::SoundBuffer + sf::Sound khusus suara klik tombol (assets/click.ogg)
+    sf::SoundBuffer clickBuffer;
+    sf::Sound clickSound;
+    bool clickSfxLoaded;
+
+    // sf::SoundBuffer + sf::Sound khusus benturan 1 bola (assets/ballSolo.ogg)
+    sf::SoundBuffer ballSoloBuffer;
+    sf::Sound ballSoloSound;
+    bool ballSoloLoaded;
+    sf::Clock soloSfxCooldownClock;
+    bool soloSfxHasPlayedBefore;
+
+    // sf::SoundBuffer + sf::Sound khusus tabrakan banyak bola sekaligus (assets/ballMulti.ogg)
+    sf::SoundBuffer ballMultiBuffer;
+    sf::Sound ballMultiSound;
+    bool ballMultiLoaded;
+    sf::Clock multiSfxCooldownClock;
+    bool multiSfxHasPlayedBefore;
+
+    // sf::SoundBuffer + sf::Sound khusus bola masuk lubang (assets/hole.ogg)
+    sf::SoundBuffer holeBuffer;
+    sf::Sound holeSound;
+    bool holeSfxLoaded;
+    sf::Clock holeSfxCooldownClock;
+    bool holeSfxHasPlayedBefore;
+
     sf::Texture texPengaturanBg;
     sf::Sprite spritePengaturanBg;
     bool pengaturanBgLoaded;
 
-    // Background Hasil Akhir (Menang / Kalah)
     sf::Texture texKalahKomputerBg;
     sf::Sprite spriteKalahKomputerBg;
     bool kalahKomputerBgLoaded;
@@ -742,7 +880,6 @@ private:
     sf::Sprite spriteMenangMultiBg;
     bool menangMultiBgLoaded;
 
-    // Aset PNG ikon
     sf::Texture texMusikIcon;
     sf::Texture texVoiceIcon;
     sf::Texture texPlayIcon;
@@ -753,6 +890,7 @@ private:
     sf::Texture texPcIcon;
     sf::Texture texSinglePlayerIcon;
     sf::Texture texMultiPlayerIcon;
+
     bool musikIconLoaded;
     bool voiceIconLoaded;
     bool playIconLoaded;
@@ -775,18 +913,16 @@ private:
     ScreenState screenState;
     ScreenState previousScreenState;
     GameMode gameMode;
-
     bool isPaused;
     bool resumePauseOnBack;
 
-    // Kontrol Musik & Efek Suara di Halaman Pengaturan
     bool musicEnabled;
     bool sfxEnabled;
-    float musicVolume;      // 0.0f - 1.0f
-    float sfxVolume;        // 0.0f - 1.0f
+    float musicVolume;
+    float sfxVolume;
     float savedMusicVolume;
     float savedSfxVolume;
-    int draggingSlider;     // 0 = tidak drag, 1 = slider Musik, 2 = slider Efek Suara
+    int draggingSlider;
 
     sf::Clock frameClock;
     sf::Clock powerClock;
@@ -794,6 +930,7 @@ private:
     sf::Clock resultDelayClock;
     bool aiWaitingToShoot;
     float aiThinkDelay;
+
     sf::Vector2f aimDirection;
     sf::Vector2f mousePosition;
     bool charging;
@@ -802,10 +939,11 @@ private:
     float chargePower;
     float cueHitAnim;
     float lastPowerRatio;
+
     enum BallGroup { GROUP_OPEN = 0, GROUP_SOLID = 1, GROUP_STRIPE = 2 };
     int playerGroup[2];
     bool gameOver;
-    int winnerIndex;        // 0 = P1 menang, 1 = P2 / Komputer menang, -1 = belum selesai
+    int winnerIndex;
     bool resultTransitionPending;
     bool ballInHand;
     bool foulThisShot;
@@ -813,14 +951,168 @@ private:
     bool railContactThisShot;
     int firstHitNumber;
     int ownBallsAtShotStart;
+    int stepCollisions;
+    int shotCollisions;
     std::vector<int> pocketedThisShot;
     std::string gameMessage;
+
+    bool tryOpenMusic(const std::string& fileName) {
+        if (bgmMusic.openFromFile(fileName)) return true;
+        return bgmMusic.openFromFile("assets/" + fileName);
+    }
+
+    bool tryLoadSoundBuffer(sf::SoundBuffer& buf, const std::string& fileName) {
+        if (buf.loadFromFile(fileName)) return true;
+        return buf.loadFromFile("assets/" + fileName);
+    }
+
+    void applyAudioVolumes() {
+        float effMusic = (musicEnabled && musicVolume > 0.01f) ? clampFloat(musicVolume, 0.f, 1.f) : 0.f;
+        float effSfx = (sfxEnabled && sfxVolume > 0.01f) ? clampFloat(sfxVolume, 0.f, 1.f) : 0.f;
+
+        if (bgmLoaded) {
+            bool sfxPlaying = (clickSfxLoaded && clickSound.getStatus() == sf::Sound::Playing) ||
+                              (ballSoloLoaded && ballSoloSound.getStatus() == sf::Sound::Playing) ||
+                              (ballMultiLoaded && ballMultiSound.getStatus() == sf::Sound::Playing) ||
+                              (holeSfxLoaded && holeSound.getStatus() == sf::Sound::Playing);
+            float duckFactor = sfxPlaying ? 0.72f : 1.0f;
+            bgmMusic.setVolume(effMusic * 100.f * duckFactor);
+        }
+        if (clickSfxLoaded) {
+            clickSound.setVolume(effSfx * 100.f);
+        }
+        if (ballSoloLoaded) {
+            ballSoloSound.setVolume(effSfx * 100.f);
+        }
+        if (ballMultiLoaded) {
+            ballMultiSound.setVolume(effSfx * 100.f);
+        }
+        if (holeSfxLoaded) {
+            holeSound.setVolume(effSfx * 100.f);
+        }
+    }
+
+    void loadAudioAssets() {
+        bgmMusic.setLoop(false);
+        bgmLoaded = tryOpenMusic("bgm.ogg");
+
+        waitingForBgmLoop = false;
+        if (bgmLoaded && musicEnabled && musicVolume > 0.01f) {
+            applyAudioVolumes();
+            bgmMusic.play();
+        }
+
+        // Suara klik tombol (prioritas assets/click.ogg)
+        clickSfxLoaded = tryLoadSoundBuffer(clickBuffer, "click.ogg") ||
+                         tryLoadSoundBuffer(clickBuffer, "click.wav") ||
+                         tryLoadSoundBuffer(clickBuffer, "click.mp3");
+        if (clickSfxLoaded) {
+            clickSound.setBuffer(clickBuffer);
+            clickSound.setLoop(false);
+        }
+
+        // Suara benturan 1 bola (assets/ballSolo.ogg)
+        ballSoloLoaded = tryLoadSoundBuffer(ballSoloBuffer, "ballSolo.ogg");
+        if (ballSoloLoaded) {
+            ballSoloSound.setBuffer(ballSoloBuffer);
+            ballSoloSound.setLoop(false);
+        }
+
+        // Suara tabrakan banyak bola sekaligus (assets/ballMulti.ogg)
+        ballMultiLoaded = tryLoadSoundBuffer(ballMultiBuffer, "ballMulti.ogg");
+        if (ballMultiLoaded) {
+            ballMultiSound.setBuffer(ballMultiBuffer);
+            ballMultiSound.setLoop(false);
+        }
+
+        // Suara bola masuk lubang (assets/hole.ogg)
+        holeSfxLoaded = tryLoadSoundBuffer(holeBuffer, "hole.ogg");
+        if (holeSfxLoaded) {
+            holeSound.setBuffer(holeBuffer);
+            holeSound.setLoop(false);
+        }
+
+        applyAudioVolumes();
+    }
+
+    void playClickSfx() {
+        if (!clickSfxLoaded || !sfxEnabled || sfxVolume <= 0.01f) return;
+        clickSound.setVolume(clampFloat(sfxVolume, 0.f, 1.f) * 100.f);
+        clickSound.stop();
+        clickSound.play();
+    }
+
+    void playBallSoloSfx() {
+        if (!ballSoloLoaded || !sfxEnabled || sfxVolume <= 0.01f) return;
+        if (soloSfxHasPlayedBefore && soloSfxCooldownClock.getElapsedTime().asSeconds() < 0.08f) {
+            return;
+        }
+        soloSfxHasPlayedBefore = true;
+        soloSfxCooldownClock.restart();
+        ballSoloSound.setVolume(clampFloat(sfxVolume, 0.f, 1.f) * 100.f);
+        ballSoloSound.stop();
+        ballSoloSound.play();
+    }
+
+    void playBallMultiSfx() {
+        if (!ballMultiLoaded || !sfxEnabled || sfxVolume <= 0.01f) return;
+        if (multiSfxHasPlayedBefore && multiSfxCooldownClock.getElapsedTime().asSeconds() < 0.10f) {
+            return;
+        }
+        multiSfxHasPlayedBefore = true;
+        multiSfxCooldownClock.restart();
+        ballMultiSound.setVolume(clampFloat(sfxVolume, 0.f, 1.f) * 100.f);
+        ballMultiSound.stop();
+        ballMultiSound.play();
+    }
+
+    void playHoleSfx() {
+        if (!holeSfxLoaded || !sfxEnabled || sfxVolume <= 0.01f) return;
+        if (holeSfxHasPlayedBefore && holeSfxCooldownClock.getElapsedTime().asSeconds() < 0.07f) {
+            return;
+        }
+        holeSfxHasPlayedBefore = true;
+        holeSfxCooldownClock.restart();
+        holeSound.setVolume(clampFloat(sfxVolume, 0.f, 1.f) * 100.f);
+        holeSound.stop();
+        holeSound.play();
+    }
+
+    void updateMusicLoop() {
+        if (!bgmLoaded) return;
+
+        bool shouldPlay = musicEnabled && (musicVolume > 0.01f);
+        if (!shouldPlay) {
+            waitingForBgmLoop = false;
+            if (bgmMusic.getStatus() != sf::SoundSource::Stopped) {
+                bgmMusic.stop();
+            }
+            applyAudioVolumes();
+            return;
+        }
+
+        sf::SoundSource::Status st = bgmMusic.getStatus();
+        if (st == sf::SoundSource::Stopped) {
+            if (!waitingForBgmLoop) {
+                waitingForBgmLoop = true;
+                bgmLoopClock.restart();
+            } else if (bgmLoopClock.getElapsedTime().asSeconds() >= 1.0f) {
+                waitingForBgmLoop = false;
+                applyAudioVolumes();
+                bgmMusic.play();
+            }
+        } else {
+            waitingForBgmLoop = false;
+            applyAudioVolumes();
+        }
+    }
 
     void loadAssets() {
         fontLoaded = font.loadFromFile("C:/Windows/Fonts/arial.ttf");
         if (!fontLoaded) {
             fontLoaded = font.loadFromFile("arial.ttf");
         }
+
         titleFontLoaded = titleFont.loadFromFile("C:/Windows/Fonts/georgiab.ttf");
         if (!titleFontLoaded) {
             titleFontLoaded = titleFont.loadFromFile("C:/Windows/Fonts/timesbd.ttf");
@@ -844,18 +1136,20 @@ private:
         settingIconLoaded = loadIconAsset(texSettingIcon, "setting.png");
         pcIconLoaded = loadIconAsset(texPcIcon, "pc.png");
         singlePlayerIconLoaded = loadIconAsset(texSinglePlayerIcon, "single_player.png");
-        multiPlayerIconLoaded = loadIconAsset(texMultiPlayerIcon, "single_player.png");
+        multiPlayerIconLoaded = loadIconAsset(texMultiPlayerIcon, "multi_player.png");
         if (!multiPlayerIconLoaded) {
             multiPlayerIconLoaded = singlePlayerIconLoaded;
             if (singlePlayerIconLoaded) texMultiPlayerIcon = texSinglePlayerIcon;
         }
 
         menu.loadAssets();
+        loadAudioAssets();
     }
 
     void setupBalls() {
         cueBall = Ball(sf::Vector2f(578.f, 518.f), BALL_RADIUS, sf::Color(245, 245, 245), 0);
         targetBalls.clear();
+
         const sf::Color ballColors[15] = {
             sf::Color(244, 190, 20), // 1 kuning solid
             sf::Color(30, 85, 205),  // 2 biru solid
@@ -873,6 +1167,7 @@ private:
             sf::Color(25, 145, 65),  // 14 hijau stripe
             sf::Color(125, 35, 35)   // 15 marun stripe
         };
+
         int ballNumber = 1;
         for (int row = 0; row < 5; row++) {
             for (int col = 0; col <= row; col++) {
@@ -902,12 +1197,14 @@ private:
         }
         turnManager.resetTurn();
         setupBalls();
+
         charging = false;
         shotInProgress = false;
         power = 0.f;
         chargePower = 0.f;
         cueHitAnim = 0.f;
         lastPowerRatio = 0.f;
+
         playerGroup[0] = GROUP_OPEN;
         playerGroup[1] = GROUP_OPEN;
         gameOver = false;
@@ -919,10 +1216,14 @@ private:
         railContactThisShot = false;
         firstHitNumber = 0;
         ownBallsAtShotStart = 0;
+        stepCollisions = 0;
+        shotCollisions = 0;
         pocketedThisShot.clear();
+
         gameMessage = (gameMode == MODE_SINGLE)
             ? "Mode Single Player - Giliran P1"
             : "Mode Multi Player - Giliran P1";
+
         aiWaitingToShoot = false;
         aiThinkDelay = 0.8f;
         aimDirection = normalize(sf::Vector2f(900.f - cueBall.pos.x, 480.f - cueBall.pos.y));
@@ -956,7 +1257,6 @@ private:
     // ==================== HALAMAN 5: SKOR AKHIR (MENANG / KALAH) ====================
     void renderResultScreen() {
         window.clear(sf::Color(8, 36, 20));
-
         bool p1Won = (winnerIndex == 0);
         bool hasCustomBg = false;
 
@@ -975,7 +1275,6 @@ private:
             }
         }
 
-        // Koordinat kartu kiri (P1) & kanan (P2 / Komputer)
         const float cardW = 426.f;
         const float cardH = 312.f;
         const float leftCardX = 254.f;
@@ -985,24 +1284,8 @@ private:
 
         if (!hasCustomBg) {
             roundedRect(window, 19.f, 11.f, 1498.f, 842.f, 28.f, sf::Color(8, 42, 23), GOLD, 8.f);
-            bool showWinBanner = (gameMode == MODE_MULTI) || p1Won;
-            roundedRect(
-                window, 535.f, 118.f, 466.f, 96.f, 44.f,
-                showWinBanner ? sf::Color(238, 204, 108) : sf::Color(186, 190, 192),
-                showWinBanner ? sf::Color(255, 238, 175) : sf::Color(225, 228, 230),
-                4.f
-            );
-            drawCenteredText(
-                window,
-                showWinBanner ? "Menang" : "Kalah",
-                titleFont, titleFontLoaded,
-                768.f, 165.f, 64,
-                showWinBanner ? sf::Color(145, 86, 30) : sf::Color(92, 95, 96),
-                true
-            );
         }
 
-        // Gambar kotak kartu pemain (untuk mode multiplayer agar kartu P1 & P2 jelas di atas bg)
         if (gameMode == MODE_MULTI) {
             bool p1IsWinner = (winnerIndex == 0);
             bool p2IsWinner = (winnerIndex == 1);
@@ -1020,7 +1303,6 @@ private:
                 p2IsWinner ? 5.f : 2.5f
             );
 
-            // Ikon & label P1
             drawCenteredIcon(
                 window, texSinglePlayerIcon, singlePlayerIconLoaded,
                 leftCardX + cardW / 2.f, 376.f, 52.f,
@@ -1033,7 +1315,6 @@ private:
                 true
             );
 
-            // Ikon & label P2
             const sf::Texture* p2Icon = multiPlayerIconLoaded ? &texMultiPlayerIcon : &texSinglePlayerIcon;
             bool p2IconOk = multiPlayerIconLoaded || singlePlayerIconLoaded;
             drawCenteredIcon(
@@ -1048,7 +1329,6 @@ private:
                 true
             );
 
-            // Pembeda khusus pemenang pada mode Multi Player
             if (winnerIndex == 0 || winnerIndex == 1) {
                 float winCardX = p1IsWinner ? leftCardX : rightCardX;
                 float loseCardX = p1IsWinner ? rightCardX : leftCardX;
@@ -1101,14 +1381,11 @@ private:
             drawCenteredIcon(window, texSinglePlayerIcon, singlePlayerIconLoaded, leftCardX + cardW / 2.f, 385.f, 58.f);
             drawCenteredText(window, "P1", font, fontLoaded, leftCardX + cardW / 2.f, 452.f, 32, sf::Color::White, true);
             drawCenteredIcon(window, texPcIcon, pcIconLoaded, rightCardX + cardW / 2.f, 385.f, 84.f);
-            drawCenteredText(window, "Computer", font, fontLoaded, rightCardX + cardW / 2.f, 452.f, 32, sf::Color::White, true);
-            drawCenteredText(window, "VS", titleFont, titleFontLoaded, 768.f, 525.f, 56, sf::Color(246, 212, 118), true);
+            drawCenteredText(window, "Komputer", font, fontLoaded, rightCardX + cardW / 2.f, 452.f, 32, sf::Color::White, true);
         }
 
-        // Tulisan "Skor Akhir" & angka skor di dalam kotak kiri (P1) dan kanan (P2 / Komputer)
         int scoreP1 = score.getScore(0);
         int scoreP2 = score.getScore(1);
-
         drawCenteredText(
             window, "Skor Akhir", font, fontLoaded,
             leftCardX + cardW / 2.f, 502.f, 28, sf::Color::White, true
@@ -1131,7 +1408,6 @@ private:
             true
         );
 
-        // Dua tombol di bagian bawah: "Main Lagi" (restart.png) & "Menu Utama" (home.png)
         const float btnW = 356.f;
         const float btnH = 88.f;
         const float btnY = 706.f;
@@ -1139,7 +1415,6 @@ private:
         const float btnRightX = 875.f;
         const float btnR = btnH / 2.f;
 
-        // Tombol 1: Main Lagi
         bool hoverReplay = pointInRect(mousePosition, btnLeftX, btnY, btnW, btnH);
         roundedRect(
             window,
@@ -1164,7 +1439,6 @@ private:
             btnLeftX + 214.f, btnY + btnH / 2.f - 2.f, 34, sf::Color::White, true
         );
 
-        // Tombol 2: Menu Utama (menggunakan home.png)
         bool hoverHome = pointInRect(mousePosition, btnRightX, btnY, btnW, btnH);
         roundedRect(
             window,
@@ -1183,6 +1457,7 @@ private:
             roof.setPoint(2, sf::Vector2f(btnRightX + 90.f, btnY + 42.f));
             roof.setFillColor(sf::Color::White);
             window.draw(roof);
+
             sf::RectangleShape houseBody(sf::Vector2f(32.f, 24.f));
             houseBody.setPosition(btnRightX + 52.f, btnY + 42.f);
             houseBody.setFillColor(sf::Color::White);
@@ -1199,7 +1474,6 @@ private:
         const float trackX = 735.f;
         const float trackW = 374.f;
         float ratio = clampFloat((mx - trackX) / trackW, 0.f, 1.f);
-
         if (sliderType == 1) {
             musicVolume = ratio;
             if (musicVolume > 0.01f) {
@@ -1217,6 +1491,7 @@ private:
                 sfxEnabled = false;
             }
         }
+        applyAudioVolumes();
     }
 
     void drawSettingRow(
@@ -1241,7 +1516,6 @@ private:
         );
 
         float cy = rowY + rowH / 2.f;
-
         if (isMusic) {
             if (musikIconLoaded) {
                 drawCenteredIcon(window, texMusikIcon, true, 294.f, cy, 135.f);
@@ -1340,7 +1614,6 @@ private:
         const float swH = 68.f;
         const float swX = 1168.f;
         const float swY = cy - swH / 2.f;
-
         roundedRect(
             window,
             swX, swY, swW, swH, swH / 2.f,
@@ -1371,7 +1644,6 @@ private:
         const float backCy = 86.f;
         const float backR = 42.f;
         bool hoverBack = length(mousePosition - sf::Vector2f(backCx, backCy)) <= backR;
-
         sf::CircleShape backRing(backR);
         backRing.setOrigin(backR, backR);
         backRing.setPosition(backCx, backCy);
@@ -1409,9 +1681,11 @@ private:
             if (targetBalls[i].active) remaining++;
         }
         int masuk = 15 - remaining;
+
         roundedRect(window, 49.f, 257.f, 176.f, 98.f, 29.f, sf::Color(0, 38, 25), GOLD, 3.f);
         drawText("Bola Tersisa", 68.f, 272.f, 22, sf::Color::White);
         drawText(intToString(remaining), 121.f, 308.f, 28, sf::Color::White);
+
         roundedRect(window, 49.f, 375.f, 176.f, 98.f, 29.f, sf::Color(0, 38, 25), GOLD, 3.f);
         drawText("Bola Masuk", 68.f, 390.f, 22, sf::Color::White);
         drawText(intToString(masuk), 121.f, 426.f, 28, sf::Color::White);
@@ -1424,12 +1698,14 @@ private:
             sf::Color(4, 19, 15),
             sf::Color(185, 185, 175), 2.f
         );
+
         const int numCells = 10;
         float ratio = 0.f;
         if (charging) {
             ratio = clampFloat(power / MAX_POWER, 0.f, 1.f);
         }
         int activeCells = static_cast<int>(std::ceil(ratio * numCells));
+
         for (int i = 0; i < numCells; i++) {
             sf::RectangleShape cell(sf::Vector2f(28.f, 28.f));
             cell.setPosition(1317.f, 326.f + i * 32.f);
@@ -1490,10 +1766,10 @@ private:
             speaker.setPoint(5, sf::Vector2f(1405.f, 449.f));
             speaker.setFillColor(sf::Color::White);
             window.draw(speaker);
-        }
-        if (!(sfxEnabled && sfxVolume > 0.01f)) {
-            drawLine(window, sf::Vector2f(1448.f, 423.f), sf::Vector2f(1466.f, 447.f), 3.5f, sf::Color(235, 80, 70));
-            drawLine(window, sf::Vector2f(1466.f, 423.f), sf::Vector2f(1448.f, 447.f), 3.5f, sf::Color(235, 80, 70));
+            if (!(sfxEnabled && sfxVolume > 0.01f)) {
+                drawLine(window, sf::Vector2f(1448.f, 423.f), sf::Vector2f(1466.f, 447.f), 3.5f, sf::Color(235, 80, 70));
+                drawLine(window, sf::Vector2f(1466.f, 423.f), sf::Vector2f(1448.f, 447.f), 3.5f, sf::Color(235, 80, 70));
+            }
         }
 
         // 3. Tombol Musik
@@ -1510,6 +1786,7 @@ private:
             note1.setRotation(-25.f);
             note1.setFillColor(sf::Color::White);
             window.draw(note1);
+
             sf::CircleShape note2(9.f, 40);
             note2.setOrigin(9.f, 9.f);
             note2.setPosition(1437.f, 550.f);
@@ -1517,8 +1794,10 @@ private:
             note2.setRotation(-25.f);
             note2.setFillColor(sf::Color::White);
             window.draw(note2);
+
             drawLine(window, sf::Vector2f(1422.f, 557.f), sf::Vector2f(1422.f, 516.f), 6.f, sf::Color::White);
             drawLine(window, sf::Vector2f(1444.f, 549.f), sf::Vector2f(1444.f, 508.f), 6.f, sf::Color::White);
+
             sf::ConvexShape musicBeam;
             musicBeam.setPointCount(4);
             musicBeam.setPoint(0, sf::Vector2f(1422.f, 516.f));
@@ -1527,10 +1806,11 @@ private:
             musicBeam.setPoint(3, sf::Vector2f(1422.f, 528.f));
             musicBeam.setFillColor(sf::Color::White);
             window.draw(musicBeam);
-        }
-        if (!(musicEnabled && musicVolume > 0.01f)) {
-            drawLine(window, sf::Vector2f(1448.f, 528.f), sf::Vector2f(1466.f, 552.f), 3.5f, sf::Color(235, 80, 70));
-            drawLine(window, sf::Vector2f(1466.f, 528.f), sf::Vector2f(1448.f, 552.f), 3.5f, sf::Color(235, 80, 70));
+
+            if (!(musicEnabled && musicVolume > 0.01f)) {
+                drawLine(window, sf::Vector2f(1448.f, 528.f), sf::Vector2f(1466.f, 552.f), 3.5f, sf::Color(235, 80, 70));
+                drawLine(window, sf::Vector2f(1466.f, 528.f), sf::Vector2f(1448.f, 552.f), 3.5f, sf::Color(235, 80, 70));
+            }
         }
 
         // 4. Tombol Setting
@@ -1551,6 +1831,7 @@ private:
             }
             gear.setFillColor(sf::Color::White);
             window.draw(gear);
+
             sf::CircleShape gearCenter(10.f);
             gearCenter.setOrigin(10.f, 10.f);
             gearCenter.setPosition(centerX, centerY);
@@ -1570,7 +1851,6 @@ private:
         const float boxH = 688.f;
         const float boxX = (1536.f - boxW) / 2.f;
         const float boxY = 88.f;
-
         roundedRect(
             window,
             boxX, boxY, boxW, boxH, 46.f,
@@ -1600,7 +1880,6 @@ private:
             sf::Color outerFill = isHover ? sf::Color(15, 118, 66) : sf::Color(8, 86, 46);
             sf::Color innerFill = isHover ? sf::Color(8, 72, 38) : sf::Color(4, 46, 23);
             sf::Color borderColor = isHover ? sf::Color(255, 236, 140) : sf::Color(218, 197, 132);
-
             roundedRect(window, btnX, btnY[i], btnW, btnH, 41.f, outerFill, borderColor, isHover ? 3.5f : 2.5f);
             roundedRect(window, btnX + 4.f, btnY[i] + 10.f, btnW - 8.f, btnH - 14.f, 35.f, innerFill);
         }
@@ -1622,7 +1901,6 @@ private:
                 playIcon.setFillColor(sf::Color::White);
                 window.draw(playIcon);
             }
-
             if (fontLoaded) {
                 sf::Text txt("Lanjutkan", font, 34);
                 txt.setStyle(sf::Text::Bold);
@@ -1640,7 +1918,6 @@ private:
                 float r = 21.f;
                 bool isHover = pointInRect(mousePosition, btnX, btnY[1], btnW, btnH);
                 sf::Color innerFill = isHover ? sf::Color(8, 72, 38) : sf::Color(4, 46, 23);
-
                 sf::CircleShape outerRing(r, 48);
                 outerRing.setOrigin(r, r);
                 outerRing.setPosition(iconCx, cy);
@@ -1654,7 +1931,6 @@ private:
                 hole.setFillColor(innerFill);
                 window.draw(hole);
             }
-
             if (fontLoaded) {
                 sf::Text txt("Restart", font, 34);
                 txt.setStyle(sf::Text::Bold);
@@ -1680,7 +1956,6 @@ private:
                 spk.setFillColor(sf::Color::White);
                 window.draw(spk);
             }
-
             if (fontLoaded) {
                 sf::Text txt("Pengaturan Suara", font, 30);
                 txt.setStyle(sf::Text::Bold);
@@ -1700,7 +1975,6 @@ private:
                 drawLine(window, sf::Vector2f(iconCx - 18.f, cy + 22.f), sf::Vector2f(iconCx + 8.f, cy + 22.f), 4.5f, sf::Color::White);
                 drawLine(window, sf::Vector2f(iconCx - 2.f, cy), sf::Vector2f(iconCx + 28.f, cy), 4.5f, sf::Color::White);
             }
-
             if (fontLoaded) {
                 sf::Text txt("Keluar", font, 34);
                 txt.setStyle(sf::Text::Bold);
@@ -1715,18 +1989,22 @@ private:
         if (!allBallsStopped() || gameOver || ballInHand || isPaused) return;
         sf::Vector2f direction = normalize(aimDirection);
         if (length(direction) == 0.f) return;
+
         sf::Vector2f start = cueBall.pos + direction * BALL_RADIUS;
         sf::Vector2f end = cueBall.pos + direction * 420.f;
         drawDottedLine(window, start, end, 3.5f, 15.f, sf::Color(225, 230, 214));
+
         sf::Vector2f backStart = cueBall.pos - direction * BALL_RADIUS;
         sf::Vector2f backEnd = cueBall.pos - direction * 60.f;
         drawDottedLine(window, backStart, backEnd, 3.5f, 15.f, sf::Color(225, 230, 214));
+
         for (size_t i = 0; i < targetBalls.size(); i++) {
             const Ball& b = targetBalls[i];
             if (!b.active) continue;
             sf::Vector2f toBall = b.pos - cueBall.pos;
             float projection = dot(toBall, direction);
             if (projection <= 0.f) continue;
+
             sf::Vector2f closest = cueBall.pos + direction * projection;
             float distanceToLine = length(b.pos - closest);
             float hitThreshold = cueBall.radius + b.radius;
@@ -1780,8 +2058,11 @@ private:
         cueBallPocketed = false;
         railContactThisShot = false;
         foulThisShot = false;
+        shotCollisions = 0;
+
         chargePower = clampFloat(shotPower, BASE_POWER, MAX_POWER);
         lastPowerRatio = clampFloat(chargePower / MAX_POWER, 0.f, 1.f);
+
         sf::Vector2f dir = normalize(direction);
         if (length(dir) > 0.f) {
             aimDirection = dir;
@@ -1804,6 +2085,7 @@ private:
         int current = turnManager.getCurrentPlayer();
         int opponent = (current + 1) % 2;
         bool pocketedEight = isNumberPocketedThisShot(8);
+
         bool legal = true;
         if (firstHitNumber == 0) legal = false;
         if (playerGroup[current] == GROUP_OPEN && firstHitNumber == 8) legal = false;
@@ -1815,7 +2097,6 @@ private:
         if (pocketedThisShot.empty() && !railContactThisShot) legal = false;
         if (!legal) foulThisShot = true;
 
-        // Penentuan Menang / Kalah saat Bola 8 (hitam) masuk
         if (pocketedEight) {
             if (playerGroup[current] != GROUP_OPEN) {
                 for (size_t i = 0; i < pocketedThisShot.size(); i++) {
@@ -1872,6 +2153,7 @@ private:
                     }
                 }
             }
+
             turnManager.switchTurn();
             ballInHand = true;
             cueBallPocketed = true;
@@ -1880,6 +2162,7 @@ private:
             gameMessage = "FOUL! Lawan mendapat ball in hand";
             return;
         }
+
         if (playerGroup[current] == GROUP_OPEN) {
             for (size_t i = 0; i < pocketedThisShot.size(); i++) {
                 int number = pocketedThisShot[i];
@@ -1895,6 +2178,7 @@ private:
                 }
             }
         }
+
         bool ownBallPocketed = false;
         for (size_t i = 0; i < pocketedThisShot.size(); i++) {
             int number = pocketedThisShot[i];
@@ -1917,6 +2201,7 @@ private:
                 }
             }
         }
+
         if (!ownBallPocketed) {
             turnManager.switchTurn();
         }
@@ -1924,9 +2209,11 @@ private:
     }
 
     void updateAITurn() {
-        if (gameMode != MODE_SINGLE || turnManager.getCurrentPlayer() != 1 || gameOver || shotInProgress || !allBallsStopped() || isPaused) {
+        if (gameMode != MODE_SINGLE || turnManager.getCurrentPlayer() != 1 || gameOver || shotInProgress ||
+            !allBallsStopped() || isPaused) {
             return;
         }
+
         if (ballInHand) {
             sf::Vector2f candidates[5] = {
                 sf::Vector2f(430.f, 478.f),
@@ -1950,10 +2237,12 @@ private:
             cueBall.stop();
             ballInHand = false;
         }
+
         if (!aiWaitingToShoot) {
             int computerGroup = playerGroup[1];
             int remainingComputer = countRemainingGroup(1);
             const Ball* chosen = NULL;
+
             for (size_t i = 0; i < targetBalls.size(); i++) {
                 const Ball& b = targetBalls[i];
                 if (!b.active) continue;
@@ -1970,6 +2259,7 @@ private:
                     break;
                 }
             }
+
             if (chosen == NULL) {
                 for (size_t i = 0; i < targetBalls.size(); i++) {
                     if (targetBalls[i].active) {
@@ -1978,15 +2268,16 @@ private:
                     }
                 }
             }
+
             if (chosen != NULL) {
                 sf::Vector2f toTarget = chosen->pos - cueBall.pos;
                 float jitter = ((std::rand() % 21) - 10) * 0.004f;
                 float baseAngle = std::atan2(toTarget.y, toTarget.x) + jitter;
                 aimDirection = sf::Vector2f(std::cos(baseAngle), std::sin(baseAngle));
+                aiThinkClock.restart();
+                aiThinkDelay = 0.75f;
+                aiWaitingToShoot = true;
             }
-            aiThinkClock.restart();
-            aiThinkDelay = 0.75f;
-            aiWaitingToShoot = true;
         } else if (aiThinkClock.getElapsedTime().asSeconds() >= aiThinkDelay) {
             float aiPower = 720.f + static_cast<float>(std::rand() % 450);
             beginShot(aimDirection, aiPower);
@@ -1999,15 +2290,22 @@ private:
         float distance = length(diff);
         float minDistance = a.radius + b.radius;
         if (distance <= 0.f || distance >= minDistance) return;
-        if (a.number == 0 && b.number != 0 && firstHitNumber == 0) firstHitNumber = b.number;
-        if (b.number == 0 && a.number != 0 && firstHitNumber == 0) firstHitNumber = a.number;
+
         sf::Vector2f normal = diff / distance;
         float overlap = minDistance - distance;
         a.pos -= normal * (overlap / 2.f);
         b.pos += normal * (overlap / 2.f);
+
         sf::Vector2f relativeVelocity = b.velocity - a.velocity;
         float velocityAlongNormal = dot(relativeVelocity, normal);
         if (velocityAlongNormal > 0.f) return;
+
+        if (a.number == 0 && b.number != 0 && firstHitNumber == 0) firstHitNumber = b.number;
+        if (b.number == 0 && a.number != 0 && firstHitNumber == 0) firstHitNumber = a.number;
+
+        stepCollisions++;
+        shotCollisions++;
+
         float restitution = 0.92f;
         float impulse = -(1.f + restitution) * velocityAlongNormal / 2.f;
         sf::Vector2f impulseVector = normal * impulse;
@@ -2040,10 +2338,13 @@ private:
     }
 
     void checkPocketedBalls() {
+        bool anyPocketed = false;
+
         if (cueBall.active && table.checkPocket(cueBall.pos)) {
             cueBall.pos = sf::Vector2f(578.f, 518.f);
             cueBall.stop();
             cueBallPocketed = true;
+            anyPocketed = true;
         }
         for (size_t i = 0; i < targetBalls.size(); i++) {
             Ball& b = targetBalls[i];
@@ -2052,11 +2353,18 @@ private:
                 pocketedThisShot.push_back(b.number);
                 b.active = false;
                 b.stop();
+                anyPocketed = true;
             }
+        }
+
+        if (anyPocketed) {
+            playHoleSfx();
         }
     }
 
     void updateBalls(float dt) {
+        stepCollisions = 0;
+
         cueBall.update(dt);
         for (size_t i = 0; i < targetBalls.size(); i++) {
             targetBalls[i].update(dt);
@@ -2069,6 +2377,13 @@ private:
                 checkCollision(targetBalls[i], targetBalls[j]);
             }
         }
+
+        if (stepCollisions >= 3 || (stepCollisions == 2 && shotCollisions <= 3)) {
+            playBallMultiSfx();
+        } else if (stepCollisions == 1 && shotCollisions == 1) {
+            playBallSoloSfx();
+        }
+
         checkPocketedBalls();
         checkWallCollision(cueBall);
         for (size_t i = 0; i < targetBalls.size(); i++) {
@@ -2083,6 +2398,7 @@ private:
             if (event.type == sf::Event::Closed) {
                 window.close();
             }
+
             if (event.type == sf::Event::MouseMoved) {
                 mousePosition = window.mapPixelToCoords(sf::Mouse::getPosition(window));
                 if (screenState == SCREEN_SETTINGS && draggingSlider != 0) {
@@ -2098,24 +2414,31 @@ private:
                     }
                 }
             }
+
             if (event.type == sf::Event::MouseButtonReleased && event.mouseButton.button == sf::Mouse::Left) {
                 draggingSlider = 0;
             }
+
             if (event.type == sf::Event::KeyPressed) {
                 if (event.key.code == sf::Keyboard::Escape || event.key.code == sf::Keyboard::P) {
                     if (screenState == SCREEN_SETTINGS) {
+                        playClickSfx();
                         closeSettings();
                     } else if (screenState == SCREEN_PLAY && !gameOver) {
+                        playClickSfx();
                         isPaused = !isPaused;
                         charging = false;
                         power = 0.f;
                     } else if (screenState == SCREEN_MODE && event.key.code == sf::Keyboard::Escape) {
+                        playClickSfx();
                         screenState = SCREEN_HOME;
                     } else if (screenState == SCREEN_HOME && event.key.code == sf::Keyboard::Escape) {
+                        playClickSfx();
                         window.close();
                     }
                 }
                 if (event.key.code == sf::Keyboard::R && (screenState == SCREEN_PLAY || screenState == SCREEN_RESULT) && !isPaused) {
+                    playClickSfx();
                     startMatch(gameMode);
                 }
             }
@@ -2125,8 +2448,10 @@ private:
                     sf::Vector2f clickPos = window.mapPixelToCoords(sf::Mouse::getPosition(window));
                     mousePosition = clickPos;
                     if (menu.isHoverHomeMain(mousePosition)) {
+                        playClickSfx();
                         screenState = SCREEN_MODE;
                     } else if (menu.isHoverHomeExit(mousePosition)) {
+                        playClickSfx();
                         window.close();
                     }
                 }
@@ -2138,8 +2463,10 @@ private:
                     sf::Vector2f clickPos = window.mapPixelToCoords(sf::Mouse::getPosition(window));
                     mousePosition = clickPos;
                     if (menu.isHoverSingleMode(mousePosition)) {
+                        playClickSfx();
                         startMatch(MODE_SINGLE);
                     } else if (menu.isHoverMultiMode(mousePosition)) {
+                        playClickSfx();
                         startMatch(MODE_MULTI);
                     }
                 }
@@ -2150,13 +2477,11 @@ private:
                 if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left) {
                     sf::Vector2f clickPos = window.mapPixelToCoords(sf::Mouse::getPosition(window));
                     mousePosition = clickPos;
-
-                    // Tombol Main Lagi -> mulai ulang pertandingan pada mode yang sama
                     if (pointInRect(clickPos, 289.f, 706.f, 356.f, 88.f)) {
+                        playClickSfx();
                         startMatch(gameMode);
-                    }
-                    // Tombol Menu Utama -> kembali ke halaman home
-                    else if (pointInRect(clickPos, 875.f, 706.f, 356.f, 88.f)) {
+                    } else if (pointInRect(clickPos, 875.f, 706.f, 356.f, 88.f)) {
+                        playClickSfx();
                         gameOver = false;
                         resultTransitionPending = false;
                         screenState = SCREEN_HOME;
@@ -2169,13 +2494,13 @@ private:
                 if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left) {
                     sf::Vector2f clickPos = window.mapPixelToCoords(sf::Mouse::getPosition(window));
                     mousePosition = clickPos;
-
                     if (length(clickPos - sf::Vector2f(82.f, 86.f)) <= 42.f) {
+                        playClickSfx();
                         closeSettings();
                         continue;
                     }
-
                     if (pointInRect(clickPos, 196.f, 316.f, 1144.f, 136.f)) {
+                        playClickSfx();
                         if (pointInRect(clickPos, 1168.f, 316.f, 172.f, 136.f)) {
                             musicEnabled = !musicEnabled;
                             if (musicEnabled) {
@@ -2188,14 +2513,15 @@ private:
                             draggingSlider = 1;
                             updateSliderFromMouse(1, clickPos.x);
                         }
+                        applyAudioVolumes();
                         continue;
                     }
-
                     if (pointInRect(clickPos, 196.f, 496.f, 1144.f, 136.f)) {
                         if (pointInRect(clickPos, 1168.f, 496.f, 172.f, 136.f)) {
                             sfxEnabled = !sfxEnabled;
                             if (sfxEnabled) {
                                 sfxVolume = (savedSfxVolume > 0.05f) ? savedSfxVolume : 0.75f;
+                                playClickSfx();
                             } else {
                                 if (sfxVolume > 0.01f) savedSfxVolume = sfxVolume;
                                 sfxVolume = 0.f;
@@ -2203,7 +2529,9 @@ private:
                         } else {
                             draggingSlider = 2;
                             updateSliderFromMouse(2, clickPos.x);
+                            playClickSfx();
                         }
+                        applyAudioVolumes();
                         continue;
                     }
                 }
@@ -2214,18 +2542,20 @@ private:
                 if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left) {
                     sf::Vector2f clickPos = window.mapPixelToCoords(sf::Mouse::getPosition(window));
                     mousePosition = clickPos;
-
                     const float btnW = 492.f;
                     const float btnH = 82.f;
                     const float btnX = (1536.f - btnW) / 2.f;
-
                     if (pointInRect(clickPos, btnX, 288.f, btnW, btnH)) {
+                        playClickSfx();
                         isPaused = false;
                     } else if (pointInRect(clickPos, btnX, 406.f, btnW, btnH)) {
+                        playClickSfx();
                         startMatch(gameMode);
                     } else if (pointInRect(clickPos, btnX, 524.f, btnW, btnH)) {
+                        playClickSfx();
                         openSettings(SCREEN_PLAY, true);
                     } else if (pointInRect(clickPos, btnX, 642.f, btnW, btnH)) {
+                        playClickSfx();
                         isPaused = false;
                         screenState = SCREEN_MODE;
                     }
@@ -2239,12 +2569,12 @@ private:
                 mousePosition = clickPos;
 
                 if (length(clickPos - sf::Vector2f(1434.f, 330.f)) <= 42.f) {
+                    playClickSfx();
                     isPaused = true;
                     charging = false;
                     power = 0.f;
                     continue;
                 }
-
                 if (length(clickPos - sf::Vector2f(1434.f, 435.f)) <= 42.f) {
                     sfxEnabled = !sfxEnabled;
                     if (sfxEnabled && sfxVolume <= 0.01f) {
@@ -2253,10 +2583,12 @@ private:
                         savedSfxVolume = sfxVolume;
                         sfxVolume = 0.f;
                     }
+                    if (sfxEnabled) playClickSfx();
+                    applyAudioVolumes();
                     continue;
                 }
-
                 if (length(clickPos - sf::Vector2f(1434.f, 540.f)) <= 42.f) {
+                    playClickSfx();
                     musicEnabled = !musicEnabled;
                     if (musicEnabled && musicVolume <= 0.01f) {
                         musicVolume = (savedMusicVolume > 0.05f) ? savedMusicVolume : 0.65f;
@@ -2264,15 +2596,17 @@ private:
                         savedMusicVolume = musicVolume;
                         musicVolume = 0.f;
                     }
+                    applyAudioVolumes();
                     continue;
                 }
-
                 if (length(clickPos - sf::Vector2f(1434.f, 645.f)) <= 42.f) {
+                    playClickSfx();
                     openSettings(SCREEN_PLAY, false);
                     continue;
                 }
 
                 if (gameOver || !humanTurn) continue;
+
                 if (ballInHand && allBallsStopped()) {
                     bool inside =
                         clickPos.x > LEFT_BOUND + BALL_RADIUS &&
@@ -2280,6 +2614,7 @@ private:
                         clickPos.y > TOP_BOUND + BALL_RADIUS &&
                         clickPos.y < BOTTOM_BOUND - BALL_RADIUS &&
                         !table.checkPocket(clickPos);
+
                     bool overlaps = false;
                     for (size_t i = 0; i < targetBalls.size(); i++) {
                         const Ball& b = targetBalls[i];
@@ -2288,6 +2623,7 @@ private:
                             break;
                         }
                     }
+
                     if (inside && !overlaps) {
                         cueBall.pos = clickPos;
                         cueBall.stop();
@@ -2296,6 +2632,7 @@ private:
                     }
                     continue;
                 }
+
                 if (allBallsStopped() && !shotInProgress) {
                     sf::Vector2f diff = clickPos - cueBall.pos;
                     if (length(diff) > 1.f) {
@@ -2306,6 +2643,7 @@ private:
                     powerClock.restart();
                 }
             }
+
             if (event.type == sf::Event::MouseButtonReleased && event.mouseButton.button == sf::Mouse::Left) {
                 if (screenState == SCREEN_PLAY && !isPaused && charging) {
                     charging = false;
@@ -2317,13 +2655,18 @@ private:
     }
 
     void update(float dt) {
+        updateMusicLoop();
+
         if (screenState != SCREEN_PLAY || isPaused) return;
+
         if (charging) {
             power = clampFloat(BASE_POWER + powerClock.getElapsedTime().asSeconds() * CHARGE_RATE, BASE_POWER, MAX_POWER);
         }
+
         if (cueHitAnim > 0.f) {
             cueHitAnim = std::max(0.f, cueHitAnim - 140.f * dt);
         }
+
         if (shotInProgress) {
             const int subSteps = 4;
             float subDt = dt / static_cast<float>(subSteps);
@@ -2338,7 +2681,6 @@ private:
             updateAITurn();
         }
 
-        // Berpindah ke layar Skor Akhir (Menang / Kalah) setelah bola 8 masuk
         if (gameOver && resultTransitionPending && resultDelayClock.getElapsedTime().asSeconds() >= 0.85f) {
             resultTransitionPending = false;
             screenState = SCREEN_RESULT;
@@ -2350,9 +2692,9 @@ private:
 
         const sf::Texture* p1Tex = singlePlayerIconLoaded ? &texSinglePlayerIcon : NULL;
         bool p1Ok = singlePlayerIconLoaded;
-
         const sf::Texture* p2Tex = NULL;
         bool p2Ok = false;
+
         if (gameMode == MODE_SINGLE) {
             p2Tex = pcIconLoaded ? &texPcIcon : NULL;
             p2Ok = pcIconLoaded;
@@ -2365,10 +2707,12 @@ private:
         sidePanels();
         table.draw(window);
         rightControls();
+
         for (size_t i = 0; i < targetBalls.size(); i++) {
             targetBalls[i].draw(window, font, fontLoaded);
         }
         cueBall.draw(window, font, fontLoaded);
+
         if (!gameOver && allBallsStopped() && !ballInHand) {
             drawAim();
             float pull = charging ? (clampFloat(power / MAX_POWER, 0.f, 1.f) * 90.f) : 0.f;
@@ -2376,6 +2720,7 @@ private:
         } else if (cueHitAnim > 0.f) {
             cue.draw(window, cueBall.pos, aimDirection, 0.f, cueHitAnim);
         }
+
         drawCenteredText(window, gameMessage, font, fontLoaded, 769.f, 795.f, 24, GOLD, true);
 
         if (isPaused) {
@@ -2403,6 +2748,15 @@ public:
         : window(sf::VideoMode(1536, 864), "Simulasi Permainan Billiard"),
           fontLoaded(false),
           titleFontLoaded(false),
+          bgmLoaded(false),
+          waitingForBgmLoop(false),
+          clickSfxLoaded(false),
+          ballSoloLoaded(false),
+          soloSfxHasPlayedBefore(false),
+          ballMultiLoaded(false),
+          multiSfxHasPlayedBefore(false),
+          holeSfxLoaded(false),
+          holeSfxHasPlayedBefore(false),
           pengaturanBgLoaded(false),
           kalahKomputerBgLoaded(false),
           menangKomputerBgLoaded(false),
@@ -2448,8 +2802,9 @@ public:
           cueBallPocketed(false),
           railContactThisShot(false),
           firstHitNumber(0),
-          ownBallsAtShotStart(0)
-    {
+          ownBallsAtShotStart(0),
+          stepCollisions(0),
+          shotCollisions(0) {
         window.setFramerateLimit(60);
         playerGroup[0] = GROUP_OPEN;
         playerGroup[1] = GROUP_OPEN;
