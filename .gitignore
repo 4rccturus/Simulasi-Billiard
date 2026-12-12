@@ -1,0 +1,17 @@
+# Compiled binaries & object files
+*.exe
+*.o
+*.obj
+*.out
+
+# Shared libraries (SFML & MinGW runtime DLLs)
+*.dll
+
+# Dev-C++ & Makefile build artifacts
+*.layout
+Makefile.win
+
+# Editor & OS temporary files
+.vscode/
+.DS_Store
+Thumbs.db
