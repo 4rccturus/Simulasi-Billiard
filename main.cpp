@@ -226,8 +226,8 @@ bool loadSpriteFit(
     sf::Vector2u sz = tex.getSize();
     if (sz.x > 0 && sz.y > 0) {
         sprite.setScale(w / static_cast<float>(sz.x), h / static_cast<float>(sz.y));
+        sprite.setPosition(x, y);
     }
-    sprite.setPosition(x, y);
     return true;
 }
 
@@ -485,7 +485,6 @@ private:
     ) const {
         sf::Color pc = left ? sf::Color(0, 113, 62) : sf::Color(145, 20, 28);
         sf::Color bgPanel(0, 39, 24);
-
         const float panelY = 59.f;
         const float panelW = 646.f;
         const float panelH = 86.f;
@@ -502,13 +501,11 @@ private:
         sf::ConvexShape nameBg;
         const int N = 12;
         nameBg.setPointCount(N * 2 + 2);
-
         float leftBoxW = 242.f;
         float innerR = panelR - 2.f;
         float innerX = x + 2.f;
         float innerY = panelY + 2.f;
         float innerH = panelH - 4.f;
-
         for (int i = 0; i < N; i++) {
             float angle = (-180.f + i * 90.f / (N - 1)) * PI / 180.f;
             nameBg.setPoint(i, sf::Vector2f(
@@ -747,8 +744,8 @@ public:
 
         bool hoverMain = isHoverHomeMain(mouse);
         roundedRect(window, 578.f, 491.f, 380.f, 72.f, 36.f,
-                    hoverMain ? sf::Color(14, 78, 44) : sf::Color(6, 44, 25),
-                    hoverMain ? sf::Color(255, 226, 110) : GOLD, hoverMain ? 4.f : 3.f);
+            hoverMain ? sf::Color(14, 78, 44) : sf::Color(6, 44, 25),
+            hoverMain ? sf::Color(255, 226, 110) : GOLD, hoverMain ? 4.f : 3.f);
 
         sf::ConvexShape playTri;
         playTri.setPointCount(3);
@@ -757,13 +754,12 @@ public:
         playTri.setPoint(2, sf::Vector2f(698.f, 527.f));
         playTri.setFillColor(sf::Color::White);
         window.draw(playTri);
-
         drawCenteredText(window, "Main", font, fontLoaded, 795.f, 527.f, 36, sf::Color::White, true);
 
         bool hoverExit = isHoverHomeExit(mouse);
         roundedRect(window, 578.f, 593.f, 380.f, 72.f, 36.f,
-                    hoverExit ? sf::Color(14, 78, 44) : sf::Color(6, 44, 25),
-                    hoverExit ? sf::Color(255, 226, 110) : GOLD, hoverExit ? 4.f : 3.f);
+            hoverExit ? sf::Color(14, 78, 44) : sf::Color(6, 44, 25),
+            hoverExit ? sf::Color(255, 226, 110) : GOLD, hoverExit ? 4.f : 3.f);
 
         if (exitIconLoaded) {
             drawCenteredIcon(window, texExitIcon, true, 678.f, 629.f, 68.f);
@@ -788,25 +784,23 @@ public:
 
         bool hoverSingle = isHoverSingleMode(mouse);
         roundedRect(window, 196.f, 305.f, 522.f, 396.f, 38.f,
-                    hoverSingle ? sf::Color(12, 68, 38) : sf::Color(4, 34, 19),
-                    hoverSingle ? sf::Color(255, 228, 115) : GOLD, hoverSingle ? 5.f : 3.f);
+            hoverSingle ? sf::Color(12, 68, 38) : sf::Color(4, 34, 19),
+            hoverSingle ? sf::Color(255, 228, 115) : GOLD, hoverSingle ? 5.f : 3.f);
         if (singlePlayerIconLoaded) {
             drawCenteredIcon(window, texSinglePlayerIcon, true, 457.f, 408.f, 175.f);
         }
         drawCenteredText(window, "Single Player", font, fontLoaded, 457.f, 558.f, 48, sf::Color::White, true);
-        drawCenteredText(window, "(Bermain melawan computer)", font, fontLoaded, 457.f, 622.f, 26,
-                         sf::Color(225, 232, 228), false);
+        drawCenteredText(window, "(Bermain melawan computer)", font, fontLoaded, 457.f, 622.f, 26, sf::Color(225, 232, 228), false);
 
         bool hoverMulti = isHoverMultiMode(mouse);
         roundedRect(window, 835.f, 305.f, 522.f, 396.f, 38.f,
-                    hoverMulti ? sf::Color(12, 68, 38) : sf::Color(4, 34, 19),
-                    hoverMulti ? sf::Color(255, 228, 115) : GOLD, hoverMulti ? 5.f : 3.f);
+            hoverMulti ? sf::Color(12, 68, 38) : sf::Color(4, 34, 19),
+            hoverMulti ? sf::Color(255, 228, 115) : GOLD, hoverMulti ? 5.f : 3.f);
         if (multiPlayerIconLoaded) {
             drawCenteredIcon(window, texMultiPlayerIcon, true, 1096.f, 412.f, 225.f);
         }
         drawCenteredText(window, "Multi Player", font, fontLoaded, 1096.f, 558.f, 48, sf::Color::White, true);
-        drawCenteredText(window, "(Bermain dengan teman)", font, fontLoaded, 1096.f, 622.f, 26,
-                         sf::Color(225, 232, 228), false);
+        drawCenteredText(window, "(Bermain dengan teman)", font, fontLoaded, 1096.f, 622.f, 26, sf::Color(225, 232, 228), false);
     }
 };
 
@@ -832,37 +826,42 @@ private:
     bool fontLoaded;
     bool titleFontLoaded;
 
-    // ==================== AUDIO: BACKSOUND & EFEK SUARA ====================
+    // ===== AUDIO: BACKSOUND & EFEK SUARA =====
     sf::Music bgmMusic;
     bool bgmLoaded;
     bool waitingForBgmLoop;
     sf::Clock bgmLoopClock;
 
-    // sf::SoundBuffer + sf::Sound khusus suara klik tombol (assets/click.ogg)
     sf::SoundBuffer clickBuffer;
     sf::Sound clickSound;
     bool clickSfxLoaded;
 
-    // sf::SoundBuffer + sf::Sound khusus benturan 1 bola (assets/ballSolo.ogg)
     sf::SoundBuffer ballSoloBuffer;
     sf::Sound ballSoloSound;
     bool ballSoloLoaded;
     sf::Clock soloSfxCooldownClock;
     bool soloSfxHasPlayedBefore;
 
-    // sf::SoundBuffer + sf::Sound khusus tabrakan banyak bola sekaligus (assets/ballMulti.ogg)
     sf::SoundBuffer ballMultiBuffer;
     sf::Sound ballMultiSound;
     bool ballMultiLoaded;
     sf::Clock multiSfxCooldownClock;
     bool multiSfxHasPlayedBefore;
 
-    // sf::SoundBuffer + sf::Sound khusus bola masuk lubang (assets/hole.ogg)
     sf::SoundBuffer holeBuffer;
     sf::Sound holeSound;
     bool holeSfxLoaded;
     sf::Clock holeSfxCooldownClock;
     bool holeSfxHasPlayedBefore;
+
+    // Sound menang & kalah
+    sf::SoundBuffer menangBuffer;
+    sf::Sound menangSound;
+    bool menangSfxLoaded;
+
+    sf::SoundBuffer kalahBuffer;
+    sf::Sound kalahSound;
+    bool kalahSfxLoaded;
 
     sf::Texture texPengaturanBg;
     sf::Sprite spritePengaturanBg;
@@ -913,9 +912,9 @@ private:
     ScreenState screenState;
     ScreenState previousScreenState;
     GameMode gameMode;
+
     bool isPaused;
     bool resumePauseOnBack;
-
     bool musicEnabled;
     bool sfxEnabled;
     float musicVolume;
@@ -928,6 +927,7 @@ private:
     sf::Clock powerClock;
     sf::Clock aiThinkClock;
     sf::Clock resultDelayClock;
+
     bool aiWaitingToShoot;
     float aiThinkDelay;
 
@@ -942,9 +942,11 @@ private:
 
     enum BallGroup { GROUP_OPEN = 0, GROUP_SOLID = 1, GROUP_STRIPE = 2 };
     int playerGroup[2];
+
     bool gameOver;
     int winnerIndex;
     bool resultTransitionPending;
+
     bool ballInHand;
     bool foulThisShot;
     bool cueBallPocketed;
@@ -974,35 +976,30 @@ private:
             bool sfxPlaying = (clickSfxLoaded && clickSound.getStatus() == sf::Sound::Playing) ||
                               (ballSoloLoaded && ballSoloSound.getStatus() == sf::Sound::Playing) ||
                               (ballMultiLoaded && ballMultiSound.getStatus() == sf::Sound::Playing) ||
-                              (holeSfxLoaded && holeSound.getStatus() == sf::Sound::Playing);
+                              (holeSfxLoaded && holeSound.getStatus() == sf::Sound::Playing) ||
+                              (menangSfxLoaded && menangSound.getStatus() == sf::Sound::Playing) ||
+                              (kalahSfxLoaded && kalahSound.getStatus() == sf::Sound::Playing);
             float duckFactor = sfxPlaying ? 0.72f : 1.0f;
             bgmMusic.setVolume(effMusic * 100.f * duckFactor);
         }
-        if (clickSfxLoaded) {
-            clickSound.setVolume(effSfx * 100.f);
-        }
-        if (ballSoloLoaded) {
-            ballSoloSound.setVolume(effSfx * 100.f);
-        }
-        if (ballMultiLoaded) {
-            ballMultiSound.setVolume(effSfx * 100.f);
-        }
-        if (holeSfxLoaded) {
-            holeSound.setVolume(effSfx * 100.f);
-        }
+
+        if (clickSfxLoaded) clickSound.setVolume(effSfx * 100.f);
+        if (ballSoloLoaded) ballSoloSound.setVolume(effSfx * 100.f);
+        if (ballMultiLoaded) ballMultiSound.setVolume(effSfx * 100.f);
+        if (holeSfxLoaded) holeSound.setVolume(effSfx * 100.f);
+        if (menangSfxLoaded) menangSound.setVolume(effSfx * 100.f);
+        if (kalahSfxLoaded) kalahSound.setVolume(effSfx * 100.f);
     }
 
     void loadAudioAssets() {
         bgmMusic.setLoop(false);
         bgmLoaded = tryOpenMusic("bgm.ogg");
-
         waitingForBgmLoop = false;
         if (bgmLoaded && musicEnabled && musicVolume > 0.01f) {
             applyAudioVolumes();
             bgmMusic.play();
         }
 
-        // Suara klik tombol (prioritas assets/click.ogg)
         clickSfxLoaded = tryLoadSoundBuffer(clickBuffer, "click.ogg") ||
                          tryLoadSoundBuffer(clickBuffer, "click.wav") ||
                          tryLoadSoundBuffer(clickBuffer, "click.mp3");
@@ -1011,25 +1008,34 @@ private:
             clickSound.setLoop(false);
         }
 
-        // Suara benturan 1 bola (assets/ballSolo.ogg)
         ballSoloLoaded = tryLoadSoundBuffer(ballSoloBuffer, "ballSolo.ogg");
         if (ballSoloLoaded) {
             ballSoloSound.setBuffer(ballSoloBuffer);
             ballSoloSound.setLoop(false);
         }
 
-        // Suara tabrakan banyak bola sekaligus (assets/ballMulti.ogg)
         ballMultiLoaded = tryLoadSoundBuffer(ballMultiBuffer, "ballMulti.ogg");
         if (ballMultiLoaded) {
             ballMultiSound.setBuffer(ballMultiBuffer);
             ballMultiSound.setLoop(false);
         }
 
-        // Suara bola masuk lubang (assets/hole.ogg)
         holeSfxLoaded = tryLoadSoundBuffer(holeBuffer, "hole.ogg");
         if (holeSfxLoaded) {
             holeSound.setBuffer(holeBuffer);
             holeSound.setLoop(false);
+        }
+
+        menangSfxLoaded = tryLoadSoundBuffer(menangBuffer, "menang.ogg");
+        if (menangSfxLoaded) {
+            menangSound.setBuffer(menangBuffer);
+            menangSound.setLoop(false);
+        }
+
+        kalahSfxLoaded = tryLoadSoundBuffer(kalahBuffer, "kalah.ogg");
+        if (kalahSfxLoaded) {
+            kalahSound.setBuffer(kalahBuffer);
+            kalahSound.setLoop(false);
         }
 
         applyAudioVolumes();
@@ -1078,9 +1084,44 @@ private:
         holeSound.play();
     }
 
+    void playMenangSfx() {
+        if (!menangSfxLoaded || !sfxEnabled || sfxVolume <= 0.01f) return;
+        menangSound.setVolume(clampFloat(sfxVolume, 0.f, 1.f) * 100.f);
+        menangSound.stop();
+        menangSound.play();
+    }
+
+    void playKalahSfx() {
+        if (!kalahSfxLoaded || !sfxEnabled || sfxVolume <= 0.01f) return;
+        kalahSound.setVolume(clampFloat(sfxVolume, 0.f, 1.f) * 100.f);
+        kalahSound.stop();
+        kalahSound.play();
+    }
+
+    void stopEndMatchSfx() {
+        if (menangSfxLoaded && menangSound.getStatus() == sf::Sound::Playing) {
+            menangSound.stop();
+        }
+        if (kalahSfxLoaded && kalahSound.getStatus() == sf::Sound::Playing) {
+            kalahSound.stop();
+        }
+    }
+
+    void playMatchEndSfx(int winner) {
+        stopEndMatchSfx();
+        if (gameMode == MODE_MULTI) {
+            playMenangSfx();
+        } else {
+            if (winner == 0) {
+                playMenangSfx();
+            } else {
+                playKalahSfx();
+            }
+        }
+    }
+
     void updateMusicLoop() {
         if (!bgmLoaded) return;
-
         bool shouldPlay = musicEnabled && (musicVolume > 0.01f);
         if (!shouldPlay) {
             waitingForBgmLoop = false;
@@ -1151,21 +1192,21 @@ private:
         targetBalls.clear();
 
         const sf::Color ballColors[15] = {
-            sf::Color(244, 190, 20), // 1 kuning solid
-            sf::Color(30, 85, 205),  // 2 biru solid
-            sf::Color(205, 25, 38),  // 3 merah solid
-            sf::Color(135, 35, 175), // 4 ungu solid
-            sf::Color(240, 125, 20), // 5 oranye solid
-            sf::Color(25, 145, 65),  // 6 hijau solid
-            sf::Color(125, 35, 35),  // 7 marun solid
-            sf::Color(20, 20, 20),   // 8 hitam
-            sf::Color(244, 190, 20), // 9 kuning stripe
-            sf::Color(30, 85, 205),  // 10 biru stripe
-            sf::Color(205, 25, 38),  // 11 merah stripe
-            sf::Color(135, 35, 175), // 12 ungu stripe
-            sf::Color(240, 125, 20), // 13 oranye stripe
-            sf::Color(25, 145, 65),  // 14 hijau stripe
-            sf::Color(125, 35, 35)   // 15 marun stripe
+            sf::Color(244, 190, 20),  // 1 kuning solid
+            sf::Color(30, 85, 205),   // 2 biru solid
+            sf::Color(205, 25, 38),   // 3 merah solid
+            sf::Color(135, 35, 175),  // 4 ungu solid
+            sf::Color(240, 125, 20),  // 5 oranye solid
+            sf::Color(25, 145, 65),   // 6 hijau solid
+            sf::Color(125, 35, 35),   // 7 marun solid
+            sf::Color(20, 20, 20),    // 8 hitam
+            sf::Color(244, 190, 20),  // 9 kuning stripe
+            sf::Color(30, 85, 205),   // 10 biru stripe
+            sf::Color(205, 25, 38),   // 11 merah stripe
+            sf::Color(135, 35, 175),  // 12 ungu stripe
+            sf::Color(240, 125, 20),  // 13 oranye stripe
+            sf::Color(25, 145, 65),   // 14 hijau stripe
+            sf::Color(125, 35, 35)    // 15 marun stripe
         };
 
         int ballNumber = 1;
@@ -1185,16 +1226,19 @@ private:
     }
 
     void startMatch(GameMode selectedMode) {
+        stopEndMatchSfx();
         gameMode = selectedMode;
         screenState = SCREEN_PLAY;
         isPaused = false;
         resumePauseOnBack = false;
+
         score.reset();
         if (gameMode == MODE_SINGLE) {
             score.setPlayerNames("P1", "Computer");
         } else {
             score.setPlayerNames("P1", "P2");
         }
+
         turnManager.resetTurn();
         setupBalls();
 
@@ -1207,9 +1251,11 @@ private:
 
         playerGroup[0] = GROUP_OPEN;
         playerGroup[1] = GROUP_OPEN;
+
         gameOver = false;
         winnerIndex = -1;
         resultTransitionPending = false;
+
         ballInHand = false;
         foulThisShot = false;
         cueBallPocketed = false;
@@ -1254,7 +1300,7 @@ private:
         window.draw(t);
     }
 
-    // ==================== HALAMAN 5: SKOR AKHIR (MENANG / KALAH) ====================
+    // ======== HALAMAN 5: SKOR AKHIR (MENANG / KALAH) ========
     void renderResultScreen() {
         window.clear(sf::Color(8, 36, 20));
         bool p1Won = (winnerIndex == 0);
@@ -1386,6 +1432,7 @@ private:
 
         int scoreP1 = score.getScore(0);
         int scoreP2 = score.getScore(1);
+
         drawCenteredText(
             window, "Skor Akhir", font, fontLoaded,
             leftCardX + cardW / 2.f, 502.f, 28, sf::Color::White, true
@@ -1469,11 +1516,12 @@ private:
         );
     }
 
-    // ==================== HALAMAN 4: PENGATURAN ====================
+    // ======== HALAMAN 4: PENGATURAN ========
     void updateSliderFromMouse(int sliderType, float mx) {
         const float trackX = 735.f;
         const float trackW = 374.f;
         float ratio = clampFloat((mx - trackX) / trackW, 0.f, 1.f);
+
         if (sliderType == 1) {
             musicVolume = ratio;
             if (musicVolume > 0.01f) {
@@ -1562,22 +1610,22 @@ private:
                 spk.setPoint(5, sf::Vector2f(262.f, cy + 12.f));
                 spk.setFillColor(sf::Color::White);
                 window.draw(spk);
+            }
+        }
 
-                if (enabled && volume > 0.01f) {
-                    for (int wave = 0; wave < 2; wave++) {
-                        float rad = (wave == 0) ? 18.f : 28.f;
-                        for (int s = 0; s < 18; s++) {
-                            float a1 = (-52.f + s * (104.f / 18.f)) * PI / 180.f;
-                            float a2 = (-52.f + (s + 1) * (104.f / 18.f)) * PI / 180.f;
-                            drawLine(
-                                window,
-                                sf::Vector2f(292.f + rad * std::cos(a1), cy + rad * std::sin(a1)),
-                                sf::Vector2f(292.f + rad * std::cos(a2), cy + rad * std::sin(a2)),
-                                4.f,
-                                sf::Color::White
-                            );
-                        }
-                    }
+        if (enabled && volume > 0.01f) {
+            for (int wave = 0; wave < 2; wave++) {
+                float rad = (wave == 0) ? 18.f : 28.f;
+                for (int s = 0; s < 18; s++) {
+                    float a1 = (-52.f + s * (104.f / 18.f)) * PI / 180.f;
+                    float a2 = (-52.f + (s + 1) * (104.f / 18.f)) * PI / 180.f;
+                    drawLine(
+                        window,
+                        sf::Vector2f(292.f + rad * std::cos(a1), cy + rad * std::sin(a1)),
+                        sf::Vector2f(292.f + rad * std::cos(a2), cy + rad * std::sin(a2)),
+                        4.f,
+                        sf::Color::White
+                    );
                 }
             }
         }
@@ -1614,6 +1662,7 @@ private:
         const float swH = 68.f;
         const float swX = 1168.f;
         const float swY = cy - swH / 2.f;
+
         roundedRect(
             window,
             swX, swY, swW, swH, swH / 2.f,
@@ -1644,6 +1693,7 @@ private:
         const float backCy = 86.f;
         const float backR = 42.f;
         bool hoverBack = length(mousePosition - sf::Vector2f(backCx, backCy)) <= backR;
+
         sf::CircleShape backRing(backR);
         backRing.setOrigin(backR, backR);
         backRing.setPosition(backCx, backCy);
@@ -1665,7 +1715,7 @@ private:
         drawSettingRow(false, 496.f, "Efek Suara", sfxEnabled, sfxVolume);
     }
 
-    // ==================== HALAMAN 3: PERMAINAN BILLIARD ====================
+    // ======== HALAMAN 3: PERMAINAN BILLIARD ========
     void background() {
         window.clear(BG);
         roundedRect(window, 19.f, 11.f, 1498.f, 842.f, 28.f, sf::Color(0, 48, 28), GOLD, 8.f);
@@ -1728,6 +1778,7 @@ private:
 
     void rightControls() {
         drawIndicator();
+
         float cy[4] = {330.f, 435.f, 540.f, 645.f};
         for (int i = 0; i < 4; i++) {
             sf::CircleShape button(42.f);
@@ -1766,6 +1817,7 @@ private:
             speaker.setPoint(5, sf::Vector2f(1405.f, 449.f));
             speaker.setFillColor(sf::Color::White);
             window.draw(speaker);
+
             if (!(sfxEnabled && sfxVolume > 0.01f)) {
                 drawLine(window, sf::Vector2f(1448.f, 423.f), sf::Vector2f(1466.f, 447.f), 3.5f, sf::Color(235, 80, 70));
                 drawLine(window, sf::Vector2f(1466.f, 423.f), sf::Vector2f(1448.f, 447.f), 3.5f, sf::Color(235, 80, 70));
@@ -1840,7 +1892,7 @@ private:
         }
     }
 
-    // ==================== OVERLAY MENU PAUSE ====================
+    // ======== OVERLAY MENU PAUSE ========
     void renderPauseOverlay() {
         sf::RectangleShape dimOverlay(sf::Vector2f(1536.f, 864.f));
         dimOverlay.setPosition(0.f, 0.f);
@@ -2079,6 +2131,7 @@ private:
         gameOver = true;
         resultTransitionPending = true;
         resultDelayClock.restart();
+        playMatchEndSfx(winner);
     }
 
     void finishShot() {
@@ -2153,7 +2206,6 @@ private:
                     }
                 }
             }
-
             turnManager.switchTurn();
             ballInHand = true;
             cueBallPocketed = true;
@@ -2209,8 +2261,8 @@ private:
     }
 
     void updateAITurn() {
-        if (gameMode != MODE_SINGLE || turnManager.getCurrentPlayer() != 1 || gameOver || shotInProgress ||
-            !allBallsStopped() || isPaused) {
+        if (gameMode != MODE_SINGLE || turnManager.getCurrentPlayer() != 1 || gameOver ||
+            shotInProgress || !allBallsStopped() || isPaused) {
             return;
         }
 
@@ -2339,13 +2391,13 @@ private:
 
     void checkPocketedBalls() {
         bool anyPocketed = false;
-
         if (cueBall.active && table.checkPocket(cueBall.pos)) {
             cueBall.pos = sf::Vector2f(578.f, 518.f);
             cueBall.stop();
             cueBallPocketed = true;
             anyPocketed = true;
         }
+
         for (size_t i = 0; i < targetBalls.size(); i++) {
             Ball& b = targetBalls[i];
             if (!b.active) continue;
@@ -2364,11 +2416,11 @@ private:
 
     void updateBalls(float dt) {
         stepCollisions = 0;
-
         cueBall.update(dt);
         for (size_t i = 0; i < targetBalls.size(); i++) {
             targetBalls[i].update(dt);
         }
+
         for (size_t i = 0; i < targetBalls.size(); i++) {
             checkCollision(cueBall, targetBalls[i]);
         }
@@ -2385,10 +2437,12 @@ private:
         }
 
         checkPocketedBalls();
+
         checkWallCollision(cueBall);
         for (size_t i = 0; i < targetBalls.size(); i++) {
             checkWallCollision(targetBalls[i]);
         }
+
         checkPocketedBalls();
     }
 
@@ -2482,6 +2536,7 @@ private:
                         startMatch(gameMode);
                     } else if (pointInRect(clickPos, 875.f, 706.f, 356.f, 88.f)) {
                         playClickSfx();
+                        stopEndMatchSfx();
                         gameOver = false;
                         resultTransitionPending = false;
                         screenState = SCREEN_HOME;
@@ -2656,7 +2711,6 @@ private:
 
     void update(float dt) {
         updateMusicLoop();
-
         if (screenState != SCREEN_PLAY || isPaused) return;
 
         if (charging) {
@@ -2681,7 +2735,8 @@ private:
             updateAITurn();
         }
 
-        if (gameOver && resultTransitionPending && resultDelayClock.getElapsedTime().asSeconds() >= 0.85f) {
+        if (gameOver && resultTransitionPending &&
+            resultDelayClock.getElapsedTime().asSeconds() >= 0.85f) {
             resultTransitionPending = false;
             screenState = SCREEN_RESULT;
         }
@@ -2757,6 +2812,8 @@ public:
           multiSfxHasPlayedBefore(false),
           holeSfxLoaded(false),
           holeSfxHasPlayedBefore(false),
+          menangSfxLoaded(false),
+          kalahSfxLoaded(false),
           pengaturanBgLoaded(false),
           kalahKomputerBgLoaded(false),
           menangKomputerBgLoaded(false),
