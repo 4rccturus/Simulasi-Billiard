@@ -1300,7 +1300,7 @@ private:
         window.draw(t);
     }
 
-    // ======== HALAMAN 5: SKOR AKHIR (MENANG / KALAH) ========
+    // HALAMAN 5: SKOR AKHIR (MENANG / KALAH) 
     void renderResultScreen() {
         window.clear(sf::Color(8, 36, 20));
         bool p1Won = (winnerIndex == 0);
@@ -1516,7 +1516,7 @@ private:
         );
     }
 
-    // ======== HALAMAN 4: PENGATURAN ========
+    // HALAMAN 4: PENGATURAN 
     void updateSliderFromMouse(int sliderType, float mx) {
         const float trackX = 735.f;
         const float trackW = 374.f;
@@ -1715,7 +1715,7 @@ private:
         drawSettingRow(false, 496.f, "Efek Suara", sfxEnabled, sfxVolume);
     }
 
-    // ======== HALAMAN 3: PERMAINAN BILLIARD ========
+    // HALAMAN 3: PERMAINAN BILLIARD 
     void background() {
         window.clear(BG);
         roundedRect(window, 19.f, 11.f, 1498.f, 842.f, 28.f, sf::Color(0, 48, 28), GOLD, 8.f);
@@ -1892,7 +1892,7 @@ private:
         }
     }
 
-    // ======== OVERLAY MENU PAUSE ========
+    // OVERLAY MENU PAUSE 
     void renderPauseOverlay() {
         sf::RectangleShape dimOverlay(sf::Vector2f(1536.f, 864.f));
         dimOverlay.setPosition(0.f, 0.f);
